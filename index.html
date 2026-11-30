@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicWatch — Your Voice. Your City. Your Right to Accountability.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/config.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-40 glass-header border-b border-slate-200/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <button type="button" onclick="navigateTo('voice_home')" class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-navy-900 to-navy-800 flex items-center justify-center shadow-md shadow-navy-900/20 group-hover:scale-105 transition-transform">
+            <svg class="w-6 h-6 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M12 8v5" />
+              <circle cx="12" cy="15.5" r="0.8" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-navy-900">Civic<span class="text-teal-600">Watch</span></span>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">Voice AI</span>
+            </div>
+            <p class="text-[10px] text-slate-500 hidden lg:block leading-none mt-0.5">Your Voice. Your City. Your Right to Accountability.</p>
+          </div>
+        </button>
+
+        <nav class="hidden xl:flex items-center gap-1">
+          <button type="button" data-nav="voice_home" onclick="navigateTo('voice_home')" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Voice Assistant</button>
+          <button type="button" data-nav="track" onclick="navigateTo('track')" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Track Complaints</button>
+          <button type="button" data-nav="dashboard" onclick="navigateTo('dashboard')" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Accountability</button>
+          <button type="button" data-nav="recurring" onclick="navigateTo('recurring')" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Recurring</button>
+          <button type="button" data-nav="authority" onclick="navigateTo('authority')" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Authority</button>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <div class="hidden sm:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button type="button" id="role-btn-citizen" onclick="setUserRole('citizen')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all">Citizen</button>
+            <button type="button" id="role-btn-authority" onclick="setUserRole('authority')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all">Official (Demo)</button>
+          </div>
+          <button type="button" onclick="navigateTo('notifications')" class="relative p-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-navy-900 transition-colors" title="Notifications">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </button>
+          <button type="button" onclick="navigateTo('profile')" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-navy-900 transition-colors" title="Profile & Privacy">
+            <i data-lucide="user-circle" class="w-5 h-5"></i>
+          </button>
+          <button type="button" onclick="toggleMobileMenu()" class="xl:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100" aria-label="Menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden xl:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1.5 shadow-lg">
+      <div class="flex sm:hidden items-center bg-slate-100 p-1 rounded-xl border border-slate-200 mb-2">
+        <button type="button" id="role-btn-citizen-m" onclick="setUserRole('citizen')" class="flex-1 py-1.5 rounded-lg text-xs font-bold">Citizen: Aarav</button>
+        <button type="button" id="role-btn-authority-m" onclick="setUserRole('authority')" class="flex-1 py-1.5 rounded-lg text-xs font-bold">Official (Demo)</button>
+      </div>
+      <button type="button" data-nav="voice_home" onclick="navigateTo('voice_home'); toggleMobileMenu(false)" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-2"><i data-lucide="mic" class="w-4 h-4"></i> Voice Assistant &amp; Report</button>
+      <button type="button" data-nav="track" onclick="navigateTo('track'); toggleMobileMenu(false)" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-2"><i data-lucide="radar" class="w-4 h-4"></i> Track Complaints</button>
+      <button type="button" data-nav="dashboard" onclick="navigateTo('dashboard'); toggleMobileMenu(false)" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-2"><i data-lucide="bar-chart-3" class="w-4 h-4"></i> Public Accountability</button>
+      <button type="button" data-nav="recurring" onclick="navigateTo('recurring'); toggleMobileMenu(false)" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-2"><i data-lucide="repeat" class="w-4 h-4"></i> Recurring Issues</button>
+      <button type="button" data-nav="authority" onclick="navigateTo('authority'); toggleMobileMenu(false)" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4"></i> Authority Dashboard</button>
+      <button type="button" data-nav="notifications" onclick="navigateTo('notifications'); toggleMobileMenu(false)" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4"></i> Notifications</button>
+      <button type="button" data-nav="profile" onclick="navigateTo('profile'); toggleMobileMenu(false)" class="nav-btn-mobile w-full text-left px-3 py-2 rounded-lg text-sm font-semibold flex items-center gap-2"><i data-lucide="settings" class="w-4 h-4"></i> Profile &amp; Privacy</button>
+    </div>
+  </header>
+
+  <input id="global-media-input" type="file" accept="image/*,video/*" capture="environment" class="hidden" onchange="handleDraftMediaUpload(event)" />
+
+  <main class="flex-1 w-full">
+    <section id="view-voice_home" class="view-section fade-in">
+      <div class="bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white border-b border-navy-700/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-teal-300 text-[11px] font-bold uppercase tracking-wider mb-2">
+              <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+              Speak Your Problem. Let AI Handle the Process. Track Real Action.
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">Voice-First Civic Accountability Assistant</h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Speak naturally in <strong>Hindi, English, or Hinglish</strong> to report issues, attach photos, or track status.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <span id="role-banner-pill" class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold text-teal-200">Active: Citizen (Aarav Sharma)</span>
+            <button type="button" onclick="navigateTo('dashboard')" class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-colors">Accountability Dashboard</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/90 flex flex-col overflow-hidden">
+            <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-navy-900 text-teal-400 flex items-center justify-center">
+                  <i data-lucide="bot" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h2 class="font-display font-bold text-navy-900 text-sm sm:text-base">CivicWatch AI Assistant</h2>
+                  <div class="flex items-center gap-2 mt-0.5">
+                    <span id="voice-state-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
+                      <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span> Idle
+                    </span>
+                    <div id="voice-waveform" class="hidden flex items-center gap-0.5 h-5">
+                      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="speech-lang-select" onchange="updateSpeechLang(this.value)" class="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 focus:ring-2 focus:ring-teal-500 focus:outline-none">
+                  <option value="en-IN">Hinglish / Indian English</option>
+                  <option value="hi-IN">Hindi (हिन्दी)</option>
+                  <option value="en-US">English (US)</option>
+                </select>
+                <button type="button" id="tts-toggle-btn" onclick="toggleTTS()" class="p-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-teal-600 transition-colors" title="Toggle AI Voice Output">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="replayLastAIResponse()" class="p-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 transition-colors" title="Replay Last AI Response">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="p-5 bg-gradient-to-b from-navy-900/5 to-white border-b border-slate-100 flex flex-col items-center text-center">
+              <button type="button" id="main-mic-btn" onclick="VoiceService.toggleListening()" class="w-20 h-20 rounded-full bg-gradient-to-br from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 text-white shadow-xl shadow-teal-600/30 flex items-center justify-center transition-all active:scale-95 mic-pulse focus:outline-none">
+                <i data-lucide="mic" id="main-mic-icon" class="w-9 h-9"></i>
+              </button>
+              <p id="main-mic-label" class="font-display font-bold text-navy-900 text-sm mt-3">Tap to Speak — Speak Now</p>
+              <p id="live-interim-transcript" class="text-xs text-teal-700 font-medium mt-1 min-h-[16px] max-w-md"></p>
+
+              <div id="voice-error-banner" class="hidden mt-2 w-full max-w-lg p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs text-left flex items-start gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                <span id="voice-error-msg"></span>
+              </div>
+
+              <div class="mt-3 flex flex-wrap justify-center gap-1.5">
+                <button type="button" onclick="sendUserUtterance('Near Ramjas College, yahan main road par bahut bada gaddha hai aur ek hafte se repair nahi hua.')" class="text-[11px] px-2.5 py-1 rounded-full bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-300 text-slate-700 font-medium transition-colors">"Hinglish Pothole Report"</button>
+                <button type="button" onclick="sendUserUtterance('Check my latest complaint status')" class="text-[11px] px-2.5 py-1 rounded-full bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-300 text-slate-700 font-medium transition-colors">"Check my latest complaint"</button>
+                <button type="button" onclick="sendUserUtterance('How many complaints have been resolved?')" class="text-[11px] px-2.5 py-1 rounded-full bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-300 text-slate-700 font-medium transition-colors">"Dashboard Q&amp;A"</button>
+                <button type="button" onclick="repeatLastUserCommand()" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium transition-colors">Repeat Last Command</button>
+              </div>
+            </div>
+
+            <div id="chat-messages-container" class="p-4 sm:p-5 space-y-3.5 max-h-[380px] overflow-y-auto bg-slate-50/40"></div>
+
+            <div id="pending-action-bar" class="hidden px-4 py-3 bg-teal-50 border-t border-teal-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-bold text-teal-900">
+                <i data-lucide="shield-check" class="w-4 h-4 text-teal-600"></i>
+                <span id="pending-action-text">Waiting for your confirmation...</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="cancelPendingAction()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50">Cancel</button>
+                <button type="button" onclick="executePendingAction()" class="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm">Yes, Confirm</button>
+              </div>
+            </div>
+
+            <div class="p-3 sm:p-4 bg-white border-t border-slate-200">
+              <div class="flex items-end gap-2">
+                <button type="button" onclick="triggerPhotoPicker()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-teal-50 text-slate-600 hover:text-teal-700 border border-slate-200 transition-colors shrink-0" title="Attach Photo or Video">
+                  <i data-lucide="camera" class="w-5 h-5"></i>
+                </button>
+                <textarea id="chat-text-input" rows="1" placeholder="Type or speak in Hindi, English, or Hinglish..." onkeydown="handleChatTextareaKeydown(event)" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 focus:outline-none resize-none"></textarea>
+                <button type="button" onclick="handleChatTextSubmit()" class="p-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white transition-colors shrink-0" title="Send Message">
+                  <i data-lucide="send" class="w-5 h-5"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-teal-600">AI Complaint Writer</span>
+                <h2 class="font-display text-lg font-extrabold text-navy-900">Live Complaint Draft</h2>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <select id="draft-output-lang" onchange="updateDraftField('output_language', this.value)" class="text-xs font-semibold bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 text-slate-700">
+                  <option value="English">Output: English</option>
+                  <option value="Hindi">Output: Hindi</option>
+                </select>
+                <button type="button" onclick="resetActiveDraft()" class="text-xs text-slate-500 hover:text-rose-600 font-semibold px-2 py-1 rounded-lg hover:bg-rose-50">Clear</button>
+              </div>
+            </div>
+
+            <div id="draft-recurring-alert" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs space-y-2">
+              <div class="flex items-start gap-2">
+                <i data-lucide="repeat" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                <div>
+                  <p class="font-bold">Possible Recurring Issue Detected</p>
+                  <p id="draft-recurring-text" class="mt-0.5 text-amber-800"></p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 pl-6">
+                <button type="button" onclick="confirmLinkRecurring()" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold">Yes, Link History</button>
+                <button type="button" onclick="dismissDraftRecurring()" class="px-3 py-1 rounded-lg bg-white border border-amber-300 text-amber-800 font-semibold">No, Separate</button>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Title</label>
+                <input id="draft-title" type="text" oninput="updateDraftField('title', this.value)" placeholder="Auto-generated from your voice..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-navy-900 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Category</label>
+                  <select id="draft-category" onchange="updateDraftField('category', this.value)" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold text-slate-800 bg-white">
+                    <option value="">Select Category</option>
+                    <option value="Potholes / Roads">Potholes / Roads</option>
+                    <option value="Garbage / Sanitation">Garbage / Sanitation</option>
+                    <option value="Water Supply">Water Supply</option>
+                    <option value="Sewage / Drainage">Sewage / Drainage</option>
+                    <option value="Streetlights / Electricity">Streetlights / Electricity</option>
+                    <option value="Traffic / Safety">Traffic / Safety</option>
+                    <option value="Public Property Damage">Public Property Damage</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Severity</label>
+                  <select id="draft-severity" onchange="updateDraftField('severity', this.value)" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs font-semibold text-slate-800 bg-white">
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Location &amp; Ward</label>
+                <div class="flex gap-2">
+                  <input id="draft-location" type="text" oninput="updateDraftField('location_text', this.value)" placeholder="e.g., Main Gate, North Campus, Ward 14" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+                  <button type="button" onclick="detectUserGPSLocation()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-teal-50 border border-slate-300 text-xs font-semibold text-slate-700 hover:text-teal-700 shrink-0" title="Detect GPS">GPS</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Routed Department</label>
+                <input id="draft-department" type="text" oninput="updateDraftField('department', this.value)" placeholder="Auto-routed municipal department" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-navy-800" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Formal Structured Description</label>
+                <textarea id="draft-description" rows="4" oninput="updateDraftField('formal_description', this.value)" placeholder="Formal civic complaint text will appear here..." class="w-full rounded-xl border border-slate-300 p-3 text-xs leading-relaxed text-slate-800 focus:ring-2 focus:ring-teal-500 focus:outline-none"></textarea>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Evidence Media (Optional)</label>
+                  <button type="button" onclick="triggerPhotoPicker()" class="text-xs font-bold text-teal-600 hover:text-teal-700 flex items-center gap-1">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add Photo / Video
+                  </button>
+                </div>
+                <div id="draft-media-preview" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <label class="flex items-center gap-2.5 pt-1 cursor-pointer">
+                <input id="draft-anonymous" type="checkbox" onchange="updateDraftField('is_anonymous', this.checked)" class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500" />
+                <span class="text-xs font-medium text-slate-700">Submit Anonymously (Hide my name on public dashboard)</span>
+              </label>
+
+              <div class="pt-2 flex flex-col sm:flex-row gap-2">
+                <button type="button" onclick="requestComplaintSubmission()" class="flex-1 py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-lg shadow-teal-600/20 flex items-center justify-center gap-2 transition-all">
+                  <i data-lucide="send-horizontal" class="w-4 h-4"></i> Submit Official Complaint
+                </button>
+                <button type="button" onclick="saveDraftManually()" class="py-3 px-3.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs">
+                  Save Draft
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-track" class="view-section hidden fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900">Track Complaints &amp; Action Timeline</h1>
+          <p class="text-sm text-slate-500 mt-1">Verify timestamped evidence, SLA deadlines, and resolution proof.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="track-search-input" type="text" oninput="renderTrackView()" placeholder="Search ID, title, ward..." class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-teal-500 focus:outline-none" />
+          <select id="track-status-filter" onchange="renderTrackView()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700">
+            <option value="all">All Statuses</option>
+            <option value="submitted">Submitted</option>
+            <option value="in_progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="escalated">Escalated</option>
+            <option value="reopened">Reopened</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div id="track-complaints-list" class="lg:col-span-5 space-y-3"></div>
+        <div id="track-detail-panel" class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6"></div>
+      </div>
+    </section>
+
+    <section id="view-dashboard" class="view-section hidden fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900">Public Accountability Dashboard</h1>
+          <p class="text-sm text-slate-500 mt-1">Real-time civic resolution metrics, SLA compliance, and ward-level transparency.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="dash-filter-ward" onchange="renderDashboardView()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+            <option value="all">All Wards</option>
+            <option value="Ward 14 (North Campus)">Ward 14 (North Campus)</option>
+            <option value="Ward 22 (Civil Lines)">Ward 22 (Civil Lines)</option>
+            <option value="Ward 08 (Karol Bagh)">Ward 08 (Karol Bagh)</option>
+            <option value="Ward 19 (Model Town)">Ward 19 (Model Town)</option>
+          </select>
+          <select id="dash-filter-cat" onchange="renderDashboardView()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700">
+            <option value="all">All Categories</option>
+            <option value="Potholes / Roads">Potholes / Roads</option>
+            <option value="Garbage / Sanitation">Garbage / Sanitation</option>
+            <option value="Water Supply">Water Supply</option>
+            <option value="Sewage / Drainage">Sewage / Drainage</option>
+            <option value="Streetlights / Electricity">Streetlights / Electricity</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="dashboard-kpi-grid" class="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-display font-bold text-navy-900 text-sm mb-3">Status Distribution</h3>
+          <div class="h-60"><canvas id="chart-status"></canvas></div>
+        </div>
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-display font-bold text-navy-900 text-sm mb-3">Complaints by Category</h3>
+          <div class="h-60"><canvas id="chart-category"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-display font-bold text-navy-900 text-base mb-1">Department Resolution Leaderboard</h3>
+          <p class="text-xs text-slate-500 mb-4">Ranked by verified resolution percentage and SLA adherence.</p>
+          <div id="department-leaderboard" class="space-y-3"></div>
+        </div>
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-display font-bold text-navy-900 text-base mb-1">Ward Hotspot Summary</h3>
+          <p class="text-xs text-slate-500 mb-4">Click a ward to inspect local complaint density.</p>
+          <div id="ward-hotspot-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-recurring" class="view-section hidden fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <div>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900">Recurring Civic Issues &amp; Chronic Failure Clusters</h1>
+        <p class="text-sm text-slate-500 mt-1">Tracking repeated infrastructure breakdowns to demand permanent engineering fixes.</p>
+      </div>
+      <div id="recurring-clusters-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <section id="view-authority" class="view-section hidden fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-navy-900 text-white p-6 rounded-2xl">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-400">Municipal Official Action Portal</span>
+          <h1 class="font-display text-2xl font-extrabold mt-1">Departmental Queue &amp; Proof-of-Work Upload</h1>
+          <p class="text-xs text-slate-300 mt-1">No complaint can be marked Resolved without valid visual proof of completion.</p>
+        </div>
+        <button type="button" onclick="setUserRole('authority')" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-xs font-bold shrink-0">Active Role: Official Mode</button>
+      </div>
+      <div id="authority-queue-list" class="space-y-4"></div>
+    </section>
+
+    <section id="view-notifications" class="view-section hidden fade-in max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="font-display text-2xl font-extrabold text-navy-900">Accountability Alerts &amp; Notifications</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Real-time updates on SLA timers, official actions, and escalations.</p>
+        </div>
+        <button type="button" onclick="markAllNotificationsRead()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50">Mark All Read</button>
+      </div>
+      <div id="notifications-list" class="space-y-3"></div>
+    </section>
+
+    <section id="view-profile" class="view-section hidden fade-in max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-navy-900 text-teal-400 font-display font-extrabold text-lg flex items-center justify-center">AS</div>
+            <div>
+              <h1 class="font-display text-xl font-extrabold text-navy-900">Aarav Sharma</h1>
+              <p class="text-xs text-slate-500">Verified Citizen • Ward 14 (North Campus)</p>
+            </div>
+          </div>
+          <button type="button" onclick="resetDemoDatabase()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">Reset Demo Data</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <h3 class="font-bold text-sm text-navy-900">Voice &amp; AI Preferences</h3>
+            <label class="flex items-center justify-between text-xs text-slate-700 pt-1">
+              <span>Speak AI Responses Aloud (TTS)</span>
+              <input type="checkbox" id="pref-tts" checked onchange="toggleTTS(this.checked)" class="w-4 h-4 rounded text-teal-600" />
+            </label>
+            <label class="flex items-center justify-between text-xs text-slate-700 pt-1">
+              <span>Default Anonymous Reporting</span>
+              <input type="checkbox" id="pref-anon" onchange="updateDraftField('is_anonymous', this.checked)" class="w-4 h-4 rounded text-teal-600" />
+            </label>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h3 class="font-bold text-sm text-navy-900">Privacy &amp; Evidence Integrity</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">All complaint media is hashed with timestamps. Your personal phone and email remain masked from public dashboards even when non-anonymous.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-navy-950 text-slate-400 border-t border-navy-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-white text-sm">Civic<span class="text-teal-400">Watch</span></span>
+        <span>• Voice-First Civic Accountability Platform</span>
+      </div>
+      <p>Built for transparent urban governance • Public SLA &amp; Resolution Ledger</p>
+    </div>
+  </footer>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/ai-engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
